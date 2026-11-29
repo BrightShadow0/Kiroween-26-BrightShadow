@@ -706,6 +706,20 @@
     const r = T({ type: 'combine', itemIdA: 'sun-disc', itemIdB: 'torch' });
     assert(!r.ok, 'bad combine fails');
     assert(SpecterEngine.getState().timerRemaining < before, 'bad combine costs time');
+    // FIX 1: custom template renders {seconds} substitution from meta.timePenaltyMessage
+    const penalty = templeData.meta.combineFailPenaltySeconds;
+    assert(r.message.includes(String(penalty)), 'penalty message should contain the seconds value');
+    assert(r.message.includes('The curse stirs'), 'penalty message should use the temple custom template from meta.timePenaltyMessage');
+    // FIX 1: generic default when meta.timePenaltyMessage is absent
+    const noMsgGame = JSON.parse(JSON.stringify(templeData));
+    delete noMsgGame.meta.timePenaltyMessage;
+    SpecterEngine.load(noMsgGame, { resumeSaved: false });
+    T({ type: 'pickup', itemId: 'sun-disc' });
+    T({ type: 'pickup', itemId: 'torch' });
+    const r2 = T({ type: 'combine', itemIdA: 'sun-disc', itemIdB: 'torch' });
+    assert(!r2.ok, 'bad combine still fails without custom template');
+    assert(r2.message.includes('Time penalty applied'), 'generic default message used when timePenaltyMessage absent');
+    assert(r2.message.includes(String(penalty)), 'generic default message still shows the seconds');
   });
 
 
@@ -923,6 +937,14 @@
       SpecterEngine.performRoomAction('act1'); // triggers autosave
       assert('specter_save_playground_fixture_1' in store, 'save must land under the custom key');
       assert(!('specter_save_fixture' in store), 'default key must stay untouched');
+      // FIX 3: loadSavedState fills missing fields from freshState defaults
+      const saved = JSON.parse(store['specter_save_playground_fixture_1']);
+      delete saved.deductions; // simulate a save from before the deductions field existed
+      store['specter_save_playground_fixture_1'] = JSON.stringify(saved);
+      const loaded = SpecterEngine.loadSavedState();
+      assert(loaded, 'loadSavedState should succeed with a tampered save');
+      const st = SpecterEngine.getState();
+      assert(Array.isArray(st.deductions), 'deductions should be restored to its default (empty array) after load');
     } finally {
       delete global.localStorage;
     }
