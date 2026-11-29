@@ -6,6 +6,8 @@
     "timed": true,
     "timeLimitSeconds": 480,
     "combineFailPenaltySeconds": 10,
+    "timePenaltyMessage": "The curse stirs impatiently… (−{seconds}s)",
+    "resetMessage": "The chamber resets…",
     "onTimerEnd": [
       {
         "type": "resetRooms",
