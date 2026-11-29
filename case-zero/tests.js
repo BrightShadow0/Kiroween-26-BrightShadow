@@ -334,6 +334,12 @@
     const eng = freshEngine();
     const state = eng.getState();
     assertEquals(state.room.id, 'start', 'initial room');
+    // FIX 2: getState() snapshot includes suspects array and accuseRequires from real case-zero content
+    SpecterEngine.load(caseData, { resumeSaved: false });
+    const caseState = SpecterEngine.getState();
+    assert(Array.isArray(caseState.suspects), 'state.suspects should be an array for detective games');
+    assertEquals(caseState.suspects.length, caseData.suspects.length, 'state.suspects length should match game.json');
+    assertEquals(caseState.accuseRequires, 3, 'state.accuseRequires should equal meta.accuseRequires (3)');
   });
 
   test('pickup: picking up an item adds it to inventory', function () {
