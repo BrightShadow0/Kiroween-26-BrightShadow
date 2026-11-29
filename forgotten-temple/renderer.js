@@ -460,13 +460,11 @@
   }
 
   function renderAccusation(state, container) {
-    const suspects = (global.SpecterEngine._gameData || {}).suspects;
-    // Suspects read from window._specterGameData (set by the page boot)
-    const gameData = global._specterGameData;
-    if (!gameData || !gameData.suspects) return;
+    const suspects = state.suspects;
+    if (!suspects) return;
 
     // Determine if the player has the minimum required deductions to accuse
-    const minRequired = gameData.meta.accuseRequires || 1;
+    const minRequired = state.accuseRequires || 1;
     if (state.deductions.length < minRequired) {
       container.appendChild(el('p', {
         className  : 'accuse-note',
@@ -478,7 +476,7 @@
     const accusePanel = el('div', { className: 'accuse-panel' },
       el('h4', { textContent: '⚖️ Make an Accusation' })
     );
-    for (const suspect of gameData.suspects) {
+    for (const suspect of suspects) {
       accusePanel.appendChild(btn(
         `Accuse ${suspect.name}`,
         () => dispatch({ type: 'accuse', suspectId: suspect.id }),
