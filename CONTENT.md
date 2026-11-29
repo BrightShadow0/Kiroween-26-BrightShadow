@@ -41,6 +41,8 @@ deductions. A broken link fails validation with its full path.
 | `onTimerEnd` | effect[] | Timed games only; runs when the countdown hits zero |
 | `startRoom` | string | Room id to start in. Default: `rooms[0]` |
 | `accuseRequires` | number | Deductions needed before the accusation panel opens. Default: 1 |
+| `timePenaltyMessage` | string | Timed games only. Template shown when a time penalty is applied. Use `{seconds}` as a placeholder for the penalty value. Default: `Time penalty applied (−{seconds}s)` |
+| `resetMessage` | string | Message shown when a `resetRooms` effect fires with no explicit `message` field. Default: `The game resets…` |
 
 `combineFailPenaltySeconds`, `onTimerEnd` and any `penaltySeconds` are ignored
 in untimed games (validator warns).
