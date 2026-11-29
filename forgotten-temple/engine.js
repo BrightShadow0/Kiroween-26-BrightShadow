@@ -106,7 +106,10 @@
     if (!_state || _state.ended) return null;
     _state.timerRemaining = Math.max(0, _state.timerRemaining - seconds);
     if (_onTickCb) _onTickCb(_state.timerRemaining);
-    return `The curse stirs impatiently… (−${seconds}s)`;
+    const template = _gameData.meta && _gameData.meta.timePenaltyMessage;
+    return template
+      ? template.replace('{seconds}', seconds)
+      : `Time penalty applied (−${seconds}s)`;
   }
 
   /** Apply a single effect to _state. Returns a human-readable message or null. */
@@ -154,7 +157,7 @@
         _state.deductions  = [];
         _state.currentRoomId = _gameData.meta.startRoom || _gameData.rooms[0].id;
         _state.timerRemaining = _gameData.meta.timeLimitSeconds || 0;
-        return effect.message || 'The chamber resets…';
+        return effect.message || (_gameData.meta && _gameData.meta.resetMessage) || 'The game resets…';
 
       case 'addDeduction':
         if (!_state.deductions.includes(effect.deductionId)) {
@@ -285,7 +288,8 @@
     try {
       const raw = localStorage.getItem(_saveKey);
       if (!raw) return false;
-      _state = JSON.parse(raw);
+      const parsed = JSON.parse(raw);
+      _state = Object.assign(_freshState(), parsed);
       return true;
     } catch (e) {
       console.warn('[SpecterEngine] could not load saved state:', e);
@@ -386,7 +390,9 @@
         id  : r.id,
         name: r.name,
         locked: r.unlockCondition ? !_evalCondition(r.unlockCondition) : false
-      }))
+      })),
+      suspects       : _gameData.suspects || null,
+      accuseRequires : (_gameData.meta && _gameData.meta.accuseRequires) || 1
     };
   }
 
