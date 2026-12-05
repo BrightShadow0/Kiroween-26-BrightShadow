@@ -56,3 +56,8 @@ sessions from those specs.
 
 Built by [Sheldon Menezes](https://github.com/BrightShadow0) ·
 [Devpost](https://devpost.com/sheldonpmenezes)
+
+
+## License
+
+MIT, see the LICENSE file.
